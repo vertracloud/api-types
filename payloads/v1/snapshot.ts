@@ -202,7 +202,10 @@ export interface APISnapshotJob {
 	/** Snapshot jobs only: what asked for the snapshot (the `origin` the snapshot gets). Absent on restore jobs. */
 	origin?: SnapshotOrigin;
 	status: SnapshotJobStatus;
-	/** Why the job `failed` or was `skipped`, as an error code. Absent otherwise. */
+	/**
+	 * Why the job `failed` or was `skipped`, as an error code. Also set while `queued` when the job is waiting to
+	 * retry after a temporary failure. Absent otherwise.
+	 */
 	reason?: APIErrorCode;
 	/** The same `details` the error `reason` would carry on a direct response, when it has any. Only with `reason`. */
 	details?: APISnapshotTooLargeDetails | APISnapshotExceedsStorageDetails;
@@ -212,7 +215,7 @@ export interface APISnapshotJob {
 	 */
 	snapshot_id?: SnowFlake;
 	created_at: ISODateString;
-	/** Absent while `queued`. */
+	/** Set once the job first starts; a `queued` job that is waiting to retry keeps it. */
 	started_at?: ISODateString;
 	/** Absent until the job ends. */
 	finished_at?: ISODateString;
