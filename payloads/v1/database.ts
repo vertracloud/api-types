@@ -123,6 +123,8 @@ export interface APIDatabaseStatus {
 	runtime_update?: APIRuntimeUpdate;
 	/** Set while a restore of this resource is queued or running; follow it on `GET /v1/users/:id/snapshots/jobs/:job_id`. */
 	restore_job_id: SnowFlake | null;
+	/** Set while a region move of this resource is queued or running; follow it on `GET /v1/databases/:id/moves/:move_id`. */
+	move_job_id: SnowFlake | null;
 }
 
 /**
@@ -154,6 +156,8 @@ export interface APIDatabaseStatusShort {
 	runtime_update?: APIRuntimeUpdate;
 	/** Set while a restore of this resource is queued or running; follow it on `GET /v1/users/:id/snapshots/jobs/:job_id`. */
 	restore_job_id: SnowFlake | null;
+	/** Set while a region move of this resource is queued or running; follow it on `GET /v1/databases/:id/moves/:move_id`. */
+	move_job_id: SnowFlake | null;
 }
 
 /**

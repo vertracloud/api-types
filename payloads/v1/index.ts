@@ -15,6 +15,7 @@ export * from "./plans";
 export * from "./redeem";
 export * from "./referral";
 export * from "./region";
+export * from "./resource-move";
 export * from "./snapshot";
 export * from "./stack";
 export * from "./status";

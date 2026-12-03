@@ -400,6 +400,8 @@ export interface APIApplicationStatus {
 	uptime: number;
 	/** Set while a restore of this resource is queued or running; follow it on `GET /v1/users/:id/snapshots/jobs/:job_id`. */
 	restore_job_id: SnowFlake | null;
+	/** Set while a region move of this resource is queued or running; follow it on `GET /v1/apps/:id/moves/:move_id`. */
+	move_job_id: SnowFlake | null;
 }
 
 /**
@@ -446,6 +448,8 @@ export interface APIApplicationStatusShort {
 	uptime: number | null;
 	/** Set while a restore of this resource is queued or running; follow it on `GET /v1/users/:id/snapshots/jobs/:job_id`. */
 	restore_job_id: SnowFlake | null;
+	/** Set while a region move of this resource is queued or running; follow it on `GET /v1/apps/:id/moves/:move_id`. */
+	move_job_id: SnowFlake | null;
 }
 
 /**

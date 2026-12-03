@@ -390,6 +390,24 @@ export const API_ERROR_CODES = {
 	MISSING_HEADERS: "MISSING_HEADERS",
 	MISSING_PLAN_OR_MONTHS: "MISSING_PLAN_OR_MONTHS",
 	MISSING_CONTENT: "MISSING_CONTENT",
+	/** 409 — a region move of this resource is queued or running; `details.move_id` when the caller can see the resource. */
+	MOVE_IN_PROGRESS: "MOVE_IN_PROGRESS",
+	/** 429 — the resource reached its limit of region moves; `details.retry_after` and `details.limit`, and the `Retry-After` header carries the same seconds. */
+	MOVE_LIMIT_REACHED: "MOVE_LIMIT_REACHED",
+	/** 404 — the move does not exist or belongs to another resource. */
+	MOVE_NOT_FOUND: "MOVE_NOT_FOUND",
+	/** 409 — the move already started and can no longer be canceled. */
+	MOVE_NOT_CANCELABLE: "MOVE_NOT_CANCELABLE",
+	/** Reason of a failed move: it did not complete; the resource is back where it was. */
+	MOVE_FAILED: "MOVE_FAILED",
+	/** Reason of a failed move: the destination region could not take the resource. */
+	MOVE_TARGET_UNAVAILABLE: "MOVE_TARGET_UNAVAILABLE",
+	/** Reason of a failed move: the application did not start in the destination and went back to the origin. */
+	MOVE_START_FAILED: "MOVE_START_FAILED",
+	/** Reason of a failed move: it took too long and was stopped. */
+	MOVE_TIMEOUT: "MOVE_TIMEOUT",
+	/** Reason of a failed move: the move could not finish; the resource is stopped in the destination region with all its data. */
+	MOVE_STOPPED_AT_TARGET: "MOVE_STOPPED_AT_TARGET",
 	NOT_AN_UPGRADE: "NOT_AN_UPGRADE",
 	NO_AUTHORIZED_PATHS: "NO_AUTHORIZED_PATHS",
 	NO_CHANGES_PROVIDED: "NO_CHANGES_PROVIDED",
@@ -429,6 +447,8 @@ export const API_ERROR_CODES = {
 	REFUND_AMOUNT_EXCEEDS_PRICE: "REFUND_AMOUNT_EXCEEDS_PRICE",
 	/** 400 — the region chosen on creation is not available to the account, or has no room for new resources now. */
 	REGION_NOT_AVAILABLE: "REGION_NOT_AVAILABLE",
+	/** 400 — the destination of a region move is the region the resource already runs in. */
+	REGION_UNCHANGED: "REGION_UNCHANGED",
 	/** 409 — the release is already the active one. */
 	RELEASE_ALREADY_ACTIVE: "RELEASE_ALREADY_ACTIVE",
 	/** 410 — the release's kept code has expired or is outside the limit of the plan. */

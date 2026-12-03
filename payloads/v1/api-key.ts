@@ -128,6 +128,8 @@ export const API_KEY_SCOPES: Record<APIApiKeyScope, APIApiKeyScopeEntry> = {
 			{ method: "GET", path: "/v1/apps/:id/deploys/webhook" },
 			{ method: "GET", path: "/v1/apps/:id/releases" },
 			{ method: "GET", path: "/v1/apps/:id/releases/:release_id/log" },
+			{ method: "GET", path: "/v1/apps/:id/moves" },
+			{ method: "GET", path: "/v1/apps/:id/moves/:move_id" },
 			{ method: "GET", path: "/v1/apps/:id/domains" },
 			{ method: "GET", path: "/v1/apps/:id/domains/:domain_id/dns" },
 		],
@@ -186,6 +188,8 @@ export const API_KEY_SCOPES: Record<APIApiKeyScope, APIApiKeyScopeEntry> = {
 			{ method: "GET", path: "/v1/databases/:id" },
 			{ method: "GET", path: "/v1/databases/:id/status" },
 			{ method: "GET", path: "/v1/databases/:id/metrics" },
+			{ method: "GET", path: "/v1/databases/:id/moves" },
+			{ method: "GET", path: "/v1/databases/:id/moves/:move_id" },
 		],
 	},
 	"databases:write": {

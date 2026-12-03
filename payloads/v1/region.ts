@@ -1,6 +1,6 @@
 /**
  * Region where an application or database runs: `ny` (New York, USA) or `sp` (São Paulo, Brazil). Chosen on creation
- * (`region` in the create body); it never changes afterwards.
+ * (`region` in the create body); it can change later with a region move, requested from the dashboard; readable with API keys.
  * @see https://docs.vertracloud.app/api-reference/endpoint/apps/get
  */
 export type RegionId = "ny" | "sp";
