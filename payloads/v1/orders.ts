@@ -127,7 +127,12 @@ export interface APIOrderQuote {
 	referral_balance_applied: number;
 	/** Which discount was applied: the coupon or the referral discount. `null` when neither was. */
 	discount_source: OrderDiscountSource | null;
-	/** Final price, after the discount and the referral balance. */
+	/**
+	 * Charge for the Blob storage above the quota of the quoted plan, in BRL, already included in `total`. No
+	 * discount and no referral balance applies to it. `0` or absent when there is nothing to charge.
+	 */
+	blob_overage?: number;
+	/** Final price, after the discount and the referral balance, with `blob_overage` included. */
 	total: number;
 	/** `true` when the quote uses the price the account already paid for its previous plan. */
 	legacy_price: boolean;
