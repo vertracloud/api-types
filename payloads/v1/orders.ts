@@ -60,10 +60,9 @@ export interface APIOrderCreateResponse {
 	referral_balance_amount: number;
 	expires_at: ISODateString | null;
 	/**
-	 * Payment methods the order accepts. The Economy plan and a coupon restricted to one method narrow
-	 * the list; otherwise `["pix", "card"]` when card payments are available, `["pix"]` when not.
-	 * Starting a payment with a method outside the list returns 400 `COUPON_PAYMENT_METHOD` (coupon) or
-	 * 400 `CARD_NOT_ALLOWED_FOR_PLAN` (Economy).
+	 * Payment methods the order accepts. A coupon restricted to one method narrows the list; otherwise
+	 * `["pix", "card"]` when card payments are available, `["pix"]` when not.
+	 * Starting a payment with a method outside the list returns 400 `COUPON_PAYMENT_METHOD`.
 	 */
 	allowed_payment_methods: OrderProvider[];
 	/** Same as {@link APIOrderQuote.proration}; `duration` is then the days left in the cycle. */

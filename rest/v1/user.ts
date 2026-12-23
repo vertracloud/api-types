@@ -2,6 +2,7 @@ import type { APIActionCodeAction, APIActionCodeRequested, APIPaginatedPayload, 
 import type { APIWorkspaceFolderFlowLayout, APIWorkspaceResourceFolder, APIWorkspaceResourceOrganization, WorkspaceFolderColor } from "../../v1";
 
 /**
+ * `plan` is `null` only for an account with no plan. After a plan expires it stays present, with `plan.status` `"grace"`, for the duration of the grace period (see `UserPlanStatus`).
  * @see https://docs.vertracloud.app/api-reference/endpoint/users/me
  */
 export type RESTGetAPIUserInfoResponse = APIPayload<APIUserInfoResponse>;
@@ -10,6 +11,8 @@ export type RESTGetAPIUserInfoResponse = APIPayload<APIUserInfoResponse>;
  * `POST /v1/users/me/downgrade` — dashboard session only: requires `X-Action-Code` (action `downgrade`, see
  * `RESTPostAPIUserActionCodeBody`). Without the header: 403 `ACTION_CODE_REQUIRED`; wrong, expired or already used code: 400
  * `ACTION_CODE_INVALID`; after too many wrong codes: 429 `TOO_MANY_ATTEMPTS` (ask for a new code).
+ * 403 `PLAN_IN_GRACE` while the plan is in grace (`APIPlanInGraceDetails`). 409 `OPERATION_IN_PROGRESS` while a plan change or a payment of the account is in progress: try again afterwards.
+ * 503 `SERVICE_UNAVAILABLE` (with `Retry-After`) when the change cannot be made right now; nothing changed, so repeat the request.
  * @see https://docs.vertracloud.app/plan-downgrade
  */
 export type RESTPostAPIUserDowngradeResponse = APIPayload<APIUser>;

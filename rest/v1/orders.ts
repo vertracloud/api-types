@@ -83,8 +83,9 @@ export type RESTGetAPIOrderReceiptResponse = APIPayload<APIOrderReceipt>;
  * Fails with 404 `ORDER_NOT_FOUND`, 400 `ORDER_NOT_PAYABLE` when the order is paid, cancelled or expired, 400 `COUPON_PAYMENT_METHOD`
  * when the order's coupon excludes PIX, 409 `ORDER_NOT_PAYABLE` while a card payment of the order is
  * being confirmed, 400 `PAYMENT_METHOD_UNAVAILABLE` when online payments are not available, 400
- * `INVALID_PARAMS` for a malformed `orderId`, and 429 `RATE_LIMIT_EXCEEDED` while another payment of the
- * account is being started.
+ * `INVALID_PARAMS` for a malformed `orderId`, 429 `RATE_LIMIT_EXCEEDED` while another payment of the
+ * account is being started, and 503 `PAYMENT_PROVIDER_UNAVAILABLE` (with `Retry-After`) when the PIX cannot be
+ * issued right now; the order stays open, so try again.
  * Starting a PIX cancels a card payment of the same order that was not completed.
  * @see https://docs.vertracloud.app/api-reference/endpoint/billing/initiate-pix
  */
@@ -101,10 +102,12 @@ export interface RESTPostAPIOrderCardPaymentBody {
  * keeps the plan renewing automatically on the default card.
  * Fails with 403 `WEBSITE_ONLY` for API keys, 400 `INVALID_PARAMS` for a malformed `orderId`, 400
  * `INVALID_PAYLOAD` without a `card_id`, 404 `ORDER_NOT_FOUND`, 404 `CARD_NOT_FOUND`, 400 `ORDER_NOT_PAYABLE` when the order is paid, cancelled or expired,
- * 400 `CARD_NOT_ALLOWED_FOR_PLAN` for the Economy plan, 400 `COUPON_PAYMENT_METHOD` when the order's
+ * 400 `COUPON_PAYMENT_METHOD` when the order's
  * coupon excludes card, 400 `PAYMENT_METHOD_UNAVAILABLE` when card payments are not available,
  * 402 `CARD_DECLINED` when the bank refuses the charge, 409 `ORDER_NOT_PAYABLE` while a PIX payment of
- * the order is being confirmed, 429 `RATE_LIMIT_EXCEEDED` while another payment of the account is
- * being started, and 429 `CARD_ATTEMPTS_LOCKED` after too many declined card attempts (`APICardAttemptsLockedDetails`).
+ * the order is being confirmed, 409 `OPERATION_IN_PROGRESS` (with `Retry-After`, in seconds, and no `details`) while an earlier card
+ * payment of the order is still being confirmed: try again after that time, 429 `RATE_LIMIT_EXCEEDED` while another payment of the account is
+ * being started, 429 `CARD_ATTEMPTS_LOCKED` after too many declined card attempts (`APICardAttemptsLockedDetails`), and
+ * 503 `PAYMENT_PROVIDER_UNAVAILABLE` (with `Retry-After`) when the charge cannot be made right now; nothing was charged.
  */
 export type RESTPostAPIOrderCardPaymentResponse = APIPayload<APIOrderCardPayment>;

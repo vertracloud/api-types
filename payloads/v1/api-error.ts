@@ -164,9 +164,13 @@ export const API_ERROR_CODES = {
 	PROVIDER_ALREADY_LINKED: "PROVIDER_ALREADY_LINKED",
 	/** 400 — this sign-in provider account is already linked to another Vertra Cloud account. */
 	ACCOUNT_ALREADY_LINKED: "ACCOUNT_ALREADY_LINKED",
-	/** 503 — a service the request depends on is temporarily unavailable; try again in a few seconds (`Retry-After` when sent). */
+	/** 503 — a service the request depends on is temporarily unavailable; try again in a few seconds (`Retry-After` when sent). It is also what an API key request gets when the key cannot be verified right now: the key is not rejected, so repeat the request after `Retry-After`. */
 	SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
 	AUTH_TOKEN_MISSING: "AUTH_TOKEN_MISSING",
+	/** 401 — the session token is genuine but not accepted yet, for example right after it was issued or renewed. Get a fresh session token and repeat the request once; unlike a revoked session, do not sign the user out. Dashboard sessions only: API keys never get it. */
+	SESSION_TOKEN_STALE: "SESSION_TOKEN_STALE",
+	/** 401 — the dashboard session was ended (signed out, revoked or expired). Sign in again. Dashboard sessions only: a rejected API key answers `API_KEY_INVALID`. */
+	SESSION_REVOKED: "SESSION_REVOKED",
 	ACCOUNT_BANNED: "ACCOUNT_BANNED",
 	APP_SHIELD_COOLDOWN: "APP_SHIELD_COOLDOWN",
 	APP_BANNED: "APP_BANNED",
@@ -240,8 +244,6 @@ export const API_ERROR_CODES = {
 	BILLING_DETAILS_INVALID: "BILLING_DETAILS_INVALID",
 	/** 402 — the bank refused the card charge. */
 	CARD_DECLINED: "CARD_DECLINED",
-	/** 400 — the plan can only be paid by PIX. */
-	CARD_NOT_ALLOWED_FOR_PLAN: "CARD_NOT_ALLOWED_FOR_PLAN",
 	CARD_NOT_FOUND: "CARD_NOT_FOUND",
 	/**
 	 * 429 — dashboard session only: too many declined card attempts, or too many new cards in a day. Adding a card and paying
@@ -413,7 +415,7 @@ export const API_ERROR_CODES = {
 	NO_CHANGES_PROVIDED: "NO_CHANGES_PROVIDED",
 	NO_FIELDS_TO_UPDATE: "NO_FIELDS_TO_UPDATE",
 	NO_FILE_UPLOADED: "NO_FILE_UPLOADED",
-	/** 409 — another operation is running on the resource or the account. When creating a snapshot, `details` is an `APIOperationInProgressDetails` (`job_id` of the manual snapshot already running, only when it is of the same resource). */
+	/** 409 — another operation is running on the resource or the account. When creating a snapshot, `details` is an `APIOperationInProgressDetails` (`job_id` of the manual snapshot already running, only when it is of the same resource). When paying an order, a previous payment of that order is still being confirmed: try again after the `Retry-After` header. */
 	OPERATION_IN_PROGRESS: "OPERATION_IN_PROGRESS",
 	ORDER_NOT_FOUND: "ORDER_NOT_FOUND",
 	ORDER_NOT_PAID: "ORDER_NOT_PAID",
@@ -427,6 +429,8 @@ export const API_ERROR_CODES = {
 	PATH_IS_FILE: "PATH_IS_FILE",
 	PENDING_ORDER_LIMIT_REACHED: "PENDING_ORDER_LIMIT_REACHED",
 	PAYMENT_METHOD_UNAVAILABLE: "PAYMENT_METHOD_UNAVAILABLE",
+	/** 503 — the payment could not be started right now: the payment processor is temporarily unavailable, and another payment method may still work. The order stays open and nothing was charged. Try again after `details.retry_after` seconds (also sent in the `Retry-After` header); `details` is an `APIPaymentProviderUnavailableDetails`. */
+	PAYMENT_PROVIDER_UNAVAILABLE: "PAYMENT_PROVIDER_UNAVAILABLE",
 	/** 403 — the plan does not include automatic rollback (`deploy.auto_rollback: true` below Intermediary). */
 	PLAN_DOES_NOT_SUPPORT_AUTO_ROLLBACK: "PLAN_DOES_NOT_SUPPORT_AUTO_ROLLBACK",
 	PLAN_DOES_NOT_SUPPORT_CUSTOM_DOMAIN: "PLAN_DOES_NOT_SUPPORT_CUSTOM_DOMAIN",
@@ -436,8 +440,10 @@ export const API_ERROR_CODES = {
 	PLAN_DOES_NOT_SUPPORT_WEB_PUBLISH: "PLAN_DOES_NOT_SUPPORT_WEB_PUBLISH",
 	/** 403 — the plan does not include zero-downtime deploys (`deploy.zero_downtime: "on"` below Enterprise). */
 	PLAN_DOES_NOT_SUPPORT_ZERO_DOWNTIME: "PLAN_DOES_NOT_SUPPORT_ZERO_DOWNTIME",
-	/** 403 — the account has no plan; creating applications or databases, starting or restarting them, deploying and publishing a site all require one. */
+	/** 403 — the account has no plan; creating applications or databases, starting or restarting them, deploying and publishing a site all require one. An account whose plan expired and is in grace gets `PLAN_IN_GRACE` instead. */
 	PLAN_REQUIRED: "PLAN_REQUIRED",
+	/** 403 — the plan expired and the account is in its grace period (`APIUserPlan.status` is `"grace"`): it is read-only, so creating applications or databases, starting or restarting them, deploying and publishing a site are refused. Nothing is deleted. `details` is an `APIPlanInGraceDetails`; paying any plan while in grace lifts it. Downgrading the plan is refused with it too. */
+	PLAN_IN_GRACE: "PLAN_IN_GRACE",
 	PLAN_MISMATCH_FOR_RENEWAL: "PLAN_MISMATCH_FOR_RENEWAL",
 	PLAN_NOT_ALLOWED: "PLAN_NOT_ALLOWED",
 	/** 400 — the plan is no longer sold. */

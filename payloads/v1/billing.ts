@@ -68,7 +68,7 @@ export interface APIBillingRenewal {
 	renews_at: ISODateString | null;
 	/** Default card the renewal would charge, or `null` without one. */
 	card: { brand: string; last4: string } | null;
-	/** `true` when the current plan can renew on a card (paid plan, not Economy) and a default card exists. */
+	/** `true` when the current plan can renew on a card (paid plan, not Economy) and a default card exists. `false` while the plan is in grace (`APIUserPlan.status`): there is no automatic charge then; pay the renewal order instead. */
 	eligible: boolean;
 }
 
@@ -88,4 +88,12 @@ export interface APICardAttemptsLockedDetails {
 	/** Seconds until a new attempt is accepted. */
 	retry_after: number;
 	scope: CardAttemptsLockScope;
+}
+
+/**
+ * The `details` of the `PAYMENT_PROVIDER_UNAVAILABLE` error (HTTP 503). The `Retry-After` header carries the same seconds.
+ */
+export interface APIPaymentProviderUnavailableDetails {
+	/** Seconds to wait before starting the payment again. */
+	retry_after: number;
 }

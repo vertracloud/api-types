@@ -6,7 +6,8 @@ export type RESTGetAPIBillingDetailsResponse = APIPayload<APIBillingDetails | nu
 /**
  * `PUT /v1/users/me/billing` — API key scope `billing:write`. Replaces the billing details.
  * Fails with 400 `BILLING_DETAILS_INVALID` (the field in `details.path`), 400 `TAX_ID_INVALID` and
- * 400 `PAYMENT_METHOD_UNAVAILABLE` when online payments are not available.
+ * 400 `PAYMENT_METHOD_UNAVAILABLE` when online payments are not available, and 503 `SERVICE_UNAVAILABLE` (with
+ * `Retry-After`) when the details cannot be saved right now; nothing changed, so repeat the request.
  */
 export interface RESTPutAPIBillingDetailsBody {
 	name: string;
@@ -28,7 +29,7 @@ export type RESTGetAPIBillingCardsResponse = APIPayload<APIBillingCard[]>;
  * browser. The card shows up in `GET /v1/users/me/cards` once confirmed; the first card becomes the default.
  * 400 `PAYMENT_METHOD_UNAVAILABLE` when online payments are not available. 429 `CARD_ATTEMPTS_LOCKED` after too many
  * declined attempts or new cards (`APICardAttemptsLockedDetails`). 403 `CAPTCHA_REQUIRED` when a captcha is needed right
- * now: repeat with `turnstile_token`.
+ * now: repeat with `turnstile_token`. 503 `SERVICE_UNAVAILABLE` (with `Retry-After`) when the card cannot be started right now: repeat the request.
  */
 export interface RESTPostAPIBillingCardSetupBody {
 	/** Captcha token; only needed after a `CAPTCHA_REQUIRED` answer. */
@@ -45,7 +46,7 @@ export type RESTPostAPIBillingCardDefaultResponse = APIPayload<APIBillingCard[]>
  * see `RESTPostAPIUserActionCodeBody`). 404 `CARD_NOT_FOUND` (checked before the code). Without the header: 403 `ACTION_CODE_REQUIRED`; wrong, expired or used code: 400 `ACTION_CODE_INVALID`; after too many wrong codes: 429 `TOO_MANY_ATTEMPTS`.
  * Removing the default card makes the most recent remaining card the default; without cards,
  * the plan no longer renews automatically. 400 `PAYMENT_METHOD_UNAVAILABLE` when online payments are
- * not available.
+ * not available. 503 `SERVICE_UNAVAILABLE` (with `Retry-After`) when the card cannot be removed right now; it stays saved, so repeat the request.
  */
 export type RESTDeleteAPIBillingCardResponse = APIPayload<null>;
 
@@ -56,6 +57,7 @@ export type RESTGetAPIBillingRenewalResponse = APIPayload<APIBillingRenewal>;
  * `PATCH /v1/users/me/billing/renewal` — Dashboard session only. 400 `INVALID_PAYLOAD` for a malformed body. Turning the renewal off
  * (`auto_renew: false`) requires `X-Action-Code` (action `disable_renewal`, see `RESTPostAPIUserActionCodeBody`); turning it on does not.
  * Without the header: 403 `ACTION_CODE_REQUIRED`; wrong, expired or used code: 400 `ACTION_CODE_INVALID`; after too many wrong codes: 429 `TOO_MANY_ATTEMPTS`.
+ * 503 `SERVICE_UNAVAILABLE` (with `Retry-After`) when the setting cannot be changed right now; it stays as it was, so repeat the request.
  */
 export interface RESTPatchAPIBillingRenewalBody {
 	/** `false` cancels the automatic renewal (no charge is made later); `true` turns it back on. */

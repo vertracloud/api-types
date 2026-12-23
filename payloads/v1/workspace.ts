@@ -163,9 +163,8 @@ export interface APIWorkspace {
 	/** Soft delete timestamp. `null` = active. */
 	deleted_at: ISODateString | null;
 	/**
-	 * `true` when the OWNER's plan does not include workspaces (it expired or was downgraded):
-	 * reads keep working, every write returns `PLAN_RESTRICTED_FEATURE`. Nobody is removed — the
-	 * owner must upgrade to unfreeze it.
+	 * `true` when the owner's plan is gone or no longer includes workspaces (below Starter 2 on the current grid);
+	 * writes answer `PLAN_RESTRICTED_FEATURE`. A plan in grace does not freeze the workspace.
 	 */
 	frozen: boolean;
 	created_at: ISODateString;

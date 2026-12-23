@@ -38,7 +38,7 @@ export interface APIUserConnection {
  * @see https://docs.vertracloud.app/api-reference/endpoint/users/me
  */
 export interface APIUserInfoResponse extends APIUser {
-	/** `null` when the account has no plan. */
+	/** `null` when the account has no plan. An expired plan in its grace period is still present, with `status: "grace"`. */
 	plan: APIUserPlan | null;
 	applications: APIApplication[];
 	databases: APIDatabase[];
@@ -56,13 +56,43 @@ export interface APIUserPlanMemory {
 }
 
 /**
+ * Where the account's plan is in its life.
+ * - `active`: the plan is valid until `expires_at`.
+ * - `grace`: the plan expired and was not renewed. While it lasts the applications and databases stay stopped but
+ *   nothing is deleted, and the account is read-only (see `PLAN_IN_GRACE`). Paying any plan in this window activates
+ *   it again from the payment. `grace_until` (72 hours after the expiry) is the earliest moment the account can lose
+ *   the plan, not a fixed deadline: the plan may stay in `grace` after it while a payment started before it is still
+ *   pending. Once that is settled with no payment, the account has no plan (`plan: null`).
+ * New values may appear.
+ * @see https://docs.vertracloud.app/api-reference/endpoint/users/me
+ */
+export type UserPlanStatus = "active" | "grace";
+export const UserPlanStatus = {
+	ACTIVE: "active",
+	GRACE: "grace",
+} as const;
+
+/**
+ * Plan of the account. While `status` is `"grace"` the plan is still present (never `null`): `name` is the plan that
+ * expired, `expires_at` is a past date and `grace_until` is the earliest moment the account can lose the plan.
  * @see https://docs.vertracloud.app/api-reference/endpoint/users/me
  */
 export interface APIUserPlan {
 	name: PlanName;
+	/** `active`, or `grace` after the expiry (see {@link UserPlanStatus}). */
+	status: UserPlanStatus;
+	/** End of the paid period. In `grace` it is already in the past. */
 	expires_at: ISODateString;
+	/** Not before this moment (ISO 8601) does the account lose the plan; it can stay in `grace` after it while a payment started before it is pending. `null` unless `status` is `"grace"`. */
+	grace_until: ISODateString | null;
 	duration: number;
 	memory: APIUserPlanMemory;
+}
+
+/** The `details` of the `PLAN_IN_GRACE` error (HTTP 403). */
+export interface APIPlanInGraceDetails {
+	/** Not before this moment (ISO 8601) does the account lose the plan; paying any plan while in grace activates the account again. The grace can last past it while a payment started before it is still pending. */
+	grace_until: ISODateString;
 }
 
 /**
