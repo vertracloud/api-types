@@ -45,7 +45,24 @@ export interface APIBillingDetails {
 	tax_id: APIBillingTaxId | null;
 	/** `true` when every field required to issue the service invoice is filled (in Brazil, including the tax document). */
 	complete: boolean;
+	/** Present while the tax authority refuses the CPF or CNPJ of a service invoice of the account; `null` otherwise. */
+	tax_id_rejection: APIBillingTaxIdRejection | null;
 }
+
+/**
+ * The tax authority did not find the CPF or CNPJ of the account, so the service invoice of a payment could not be issued.
+ * Saving a valid document with `PUT /v1/users/me/billing` issues the invoice. Until then the account is read-only: new orders, renewals and changes to applications and databases fail with `BILLING_TAX_ID_REJECTED`.
+ */
+export interface APIBillingTaxIdRejection {
+	rejected_at: ISODateString;
+	/** After this moment the applications and databases are stopped until the document is corrected. Nothing is deleted. */
+	resolve_by: ISODateString;
+	/** `true` once the applications and databases were stopped. */
+	resources_stopped: boolean;
+}
+
+/** The `details` of the `BILLING_TAX_ID_REJECTED` error. */
+export type APIBillingTaxIdRejectedDetails = Pick<APIBillingTaxIdRejection, "resolve_by">;
 
 /** Saved card of the logged-in account. Dashboard session only. */
 export interface APIBillingCard {

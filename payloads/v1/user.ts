@@ -89,6 +89,13 @@ export interface APIUserPlan {
 	memory: APIUserPlanMemory;
 }
 
+/** The `details` of the `PLAN_BELOW_USAGE` error (HTTP 400). */
+export interface APIPlanBelowUsageDetails {
+	/** Memory reserved by every application and database of the account, running or not. */
+	used_memory_mb: number;
+	plan_memory_mb: number;
+}
+
 /** The `details` of the `PLAN_IN_GRACE` error (HTTP 403). */
 export interface APIPlanInGraceDetails {
 	/** Not before this moment (ISO 8601) does the account lose the plan; paying any plan while in grace activates the account again. The grace can last past it while a payment started before it is still pending. */

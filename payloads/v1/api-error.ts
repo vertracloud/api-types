@@ -242,6 +242,8 @@ export const API_ERROR_CODES = {
 	BILLING_DETAILS_INCOMPLETE: "BILLING_DETAILS_INCOMPLETE",
 	/** 400 — billing details failed validation; the field is in `details.path`. */
 	BILLING_DETAILS_INVALID: "BILLING_DETAILS_INVALID",
+	/** 400 on orders, 403 on applications and databases — the tax authority refused the CPF or CNPJ of the account (`APIBillingDetails.tax_id_rejection`). Correct it with `PUT /v1/users/me/billing`. Until then the account is read-only: reading, stopping and deleting still work. */
+	BILLING_TAX_ID_REJECTED: "BILLING_TAX_ID_REJECTED",
 	/** 402 — the bank refused the card charge. */
 	CARD_DECLINED: "CARD_DECLINED",
 	CARD_NOT_FOUND: "CARD_NOT_FOUND",
@@ -444,6 +446,8 @@ export const API_ERROR_CODES = {
 	PLAN_REQUIRED: "PLAN_REQUIRED",
 	/** 403 — the plan expired and the account is in its grace period (`APIUserPlan.status` is `"grace"`): it is read-only, so creating applications or databases, starting or restarting them, deploying and publishing a site are refused. Nothing is deleted. `details` is an `APIPlanInGraceDetails`; paying any plan while in grace lifts it. Downgrading the plan is refused with it too. */
 	PLAN_IN_GRACE: "PLAN_IN_GRACE",
+	/** 400 — on orders: the applications and databases of the account reserve more memory than the smaller plan includes, running or not. `details` is an `APIPlanBelowUsageDetails`. Reduce or delete until it fits, or pick a plan that fits. */
+	PLAN_BELOW_USAGE: "PLAN_BELOW_USAGE",
 	PLAN_MISMATCH_FOR_RENEWAL: "PLAN_MISMATCH_FOR_RENEWAL",
 	PLAN_NOT_ALLOWED: "PLAN_NOT_ALLOWED",
 	/** 400 — the plan is no longer sold. */
